@@ -17,6 +17,7 @@ class BaseConfig(BaseModel):
     maimaidx_alias_push: bool = True
     save_in_memory: bool | None = True
     assets_online: bool | None = True
+    chromium_mode: bool | None = False
     bot_name: str = (
         next(iter(driver.config.nickname)) if driver.config.nickname else "Maimai"
     )

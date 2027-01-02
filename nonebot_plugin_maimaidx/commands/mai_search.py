@@ -39,7 +39,7 @@ async def _(
             r += f"{f'「{song.song_id}」':<7} {song.song_name}\n"
         image = MessageSegment.text(r)
     else:
-        image = draw_song_list(songs, page)
+        image = await draw_song_list(songs, page)
     await search.send(image, reply_message=True)
 
 
@@ -121,7 +121,7 @@ async def _(
         msg = (
             f"未找到别名为「{name}」的歌曲，但找到「{len(result)}」个相似标题的曲目：\n"
         )
-        msg += draw_song_list(result, int(page))
+        msg += await draw_song_list(result, int(page))
     await search_alias_song.finish(msg, reply_message=True)
 
 

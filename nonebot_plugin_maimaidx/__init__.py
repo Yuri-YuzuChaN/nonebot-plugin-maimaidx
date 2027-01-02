@@ -10,6 +10,7 @@ from .core.alias_sse_push import sse_alias_server
 from .core.clients.divingfish.client import DivingFishAPI
 from .core.database.qq import create_database
 from .core.image import AssetsImage
+from .core.picture.browser import renderer
 from .core.service import guess, mai
 from .resources import plate_table_dir, rating_table_dir
 
@@ -93,4 +94,16 @@ async def get_music():
         )
 
 
+if maiconfig.chromium_mode:
+
+    @driver.on_startup
+    async def start_renderer() -> None:
+        try:
+            await renderer.start()
+        except Exception:
+            log.exception("Chromium 预热失败，将在渲染时重试")
+
+
+# 本地绘图模式的 ECharts 饼图也会按需启动浏览器。
+driver.on_shutdown(renderer.close)
 scheduler.add_job(mai.update, "cron", hour=4)

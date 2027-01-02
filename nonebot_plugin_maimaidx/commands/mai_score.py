@@ -8,7 +8,7 @@ from nonebot.params import CommandArg, Depends
 
 from ..config import log
 from ..core.database.qq import User
-from ..core.handler import draw_best50, draw_play_data, draw_song_global_data
+from ..core.handler import draw_best50, draw_played_data, draw_song_stats_data
 from ..core.image.tools import text_to_bytes_io
 from ..core.merge.models import Song
 from ..core.service import mai
@@ -82,7 +82,7 @@ async def _(
     if song is None:
         await info.finish("未找到曲目", reply_message=True)
 
-    result = await draw_play_data(user, song)
+    result = await draw_played_data(user, song)
     await info.send(result, reply_message=True)
 
 
@@ -110,12 +110,7 @@ async def _(message: Message = CommandArg()):
     if stats is None:
         await ginfo.finish("该等级没有统计信息", reply_message=True)
 
-    data = await draw_song_global_data(song, level_index) + dedent(f"""\
-        游玩次数：{round(stats.cnt)}
-        拟合难度：{stats.fit_diff:.2f}
-        平均达成率：{stats.avg:.2f}%
-        平均 DX 分数：{stats.avg_dx:.1f}
-        谱面成绩标准差：{stats.std_dev:.2f}""")
+    data = await draw_song_stats_data(song, level_index)
     await ginfo.send(data, reply_message=True)
 
 

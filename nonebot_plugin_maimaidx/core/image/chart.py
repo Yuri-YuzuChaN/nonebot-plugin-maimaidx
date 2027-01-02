@@ -1,10 +1,13 @@
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
 import pyecharts.options as opts
 from PIL import Image, ImageDraw
 from pyecharts.charts import Pie
 
 from ...config import maiconfig
 from ...constants import ACHIEVEMENT_LIST, COMBO_PLUS, DIFFS, RANK_PLUS
-from ...resources import FOTNEWRODIN, SIYUAN, pic_dir, pie_html_file
+from ...resources import FOTNEWRODIN, SIYUAN, pic_dir, static
 from ..merge.models import PlayedResult, Song, Theme
 from ..tool import run_chrome_to_base64
 from ..utils.calc import compute_rating
@@ -18,7 +21,7 @@ from .tools import (
 NOTE_FIELDS = ["total", "tap", "hold", "slide", "touch", "brk"]
 
 
-async def song_global_data(song: Song, level_index: int) -> str:
+async def song_stats_data(song: Song, level_index: int) -> str:
     """
     绘制曲目游玩详情
 
@@ -95,10 +98,14 @@ async def song_global_data(song: Song, level_index: int) -> str:
     )
     pie.set_global_opts(title_opts=titleopts, legend_opts=legendopts)
     pie.set_series_opts(tooltip_opts=tooltipopts)
-    pie.render(str(pie_html_file))
-    base64 = await run_chrome_to_base64()
-
-    return base64
+    # 相对路径加载 echarts.min.js，每次导出使用独立文件，避免并发覆盖。
+    with NamedTemporaryFile(dir=static, suffix=".html", delete=False) as file:
+        html_file = Path(file.name)
+    try:
+        pie.render(str(html_file))
+        return await run_chrome_to_base64(html_file)
+    finally:
+        html_file.unlink(missing_ok=True)
 
 
 def get_best_rating(rating: float) -> list[int]:

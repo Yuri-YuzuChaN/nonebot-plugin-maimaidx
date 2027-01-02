@@ -10,7 +10,7 @@ from .base import change_column_width, coloum_width, song_chart
 from .tools import image_to_base64
 
 
-def song_play_data(
+def song_played_data(
     service: ServiceName,
     theme: Theme,
     *,

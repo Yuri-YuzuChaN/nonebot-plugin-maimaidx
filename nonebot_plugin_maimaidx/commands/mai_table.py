@@ -31,19 +31,14 @@ from ..core.merge.models import Category
 from ..resources import pic_dir
 from .depend import GetUserAndAuth
 
-RATING_PATTERN = r"^([0-9]+\+?)((s+|ap|fc|fs|fdx)\+?)?\s?完成表$"
+RATING_PATTERN = r"^([0-9]+\+?)(?:\s?((?:s+|ap|fc|fs|fdx)\+?))?\s?(未?完成表)$"
 TABLE_PATTERN = (
     r"^([真超檄橙暁晓桃櫻樱紫菫堇白雪輝辉舞霸熊華华爽煌星宙祭祝双宴镜鏡彩丸廻])"
     r"([極极将舞神者]舞?){}表?\s?([0-9]+)?$"
 )
 LEVEL_PATTERN = r"^([0-9]+\+?)\s?((?:a+|b+|c|d|s+|ap|fc|fs|fdx)\+?)\s?([\u4e00-\u9fa5]+)?\s?进度\s?([0-9]+)?$"
 LEVEL_LIST_PATTERN = r"^([0-9]+(?:\.[0-9]+)?\+?)\s?分数列表\s?([0-9]+)?$"
-CATEGORY_ALIAS = {
-    "已完成": Category.COMPLETED,
-    "未完成": Category.UNFINISHED,
-    "未开始": Category.NOTPLAYED,
-    "未游玩": Category.NOTPLAYED,
-}
+CATEGORY_ALIAS = {"已完成": Category.COMPLETED, "未完成": Category.UNFINISHED}
 
 
 update_table = on_fullmatch("更新定数表", permission=SUPERUSER)
@@ -81,7 +76,7 @@ async def _(match: Match[str] = RegexMatched()):
     if level in LEVEL_LIST[:6]:
         result = "只支持查询lv7-15的定数表。"
     elif level in LEVEL_LIST[6:]:
-        result = draw_rating_table_text(level)
+        result = await draw_rating_table_text(level)
     else:
         result = "无法识别的定数。"
     await rating_table.send(result, reply_message=True)
@@ -91,10 +86,15 @@ async def _(match: Match[str] = RegexMatched()):
 async def _(match: Match[str] = RegexMatched(), user: User = Depends(GetUserAndAuth)):
     level = match.group(1)
     plan = (match.group(2) or "").lower()
+    table = match.group(3)
     if level in LEVEL_LIST[:6]:
-        await rating_table_pfm.finish("只支持查询lv7-15的完成表。", reply_message=True)
+        await rating_table_pfm.finish(
+            f"只支持查询lv7-15的{table}。", reply_message=True
+        )
     elif level in LEVEL_LIST[6:]:
-        pic = await draw_rating_table(user, level, CB_SYNC_MAP.get(plan))
+        pic = await draw_rating_table(
+            user, level, plan, CB_SYNC_MAP.get(plan), incomplete=table == "未完成表"
+        )
         await rating_table_pfm.finish(pic, reply_message=True)
     else:
         await rating_table_pfm.finish("无法识别的定数。", reply_message=True)
@@ -126,7 +126,7 @@ async def _(
     if isinstance(matcher, plate_table_pfm):
         pic = await draw_plate_table(user, ver, plan, int(page))
     else:
-        pic = await draw_plate_progress(user, ver, plan, int(page))
+        pic = await draw_plate_progress(user, ver, plan)
     await matcher.finish(pic, reply_message=True)
 
 

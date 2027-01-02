@@ -6,9 +6,9 @@ from .chart import (
     new_best_score,
     song_chart_banquet_info,
     song_chart_info,
-    song_global_data,
+    song_stats_data,
 )
-from .info import song_play_data
+from .info import song_played_data
 from .plate_table import DrawPlateProgress, DrawPlateTable
 from .rating_table import DrawRatingTable
 from .score import DrawScore
@@ -50,9 +50,9 @@ __all__ = [
     "song_chart",
     "song_chart_banquet_info",
     "song_chart_info",
-    "song_global_data",
     "song_list",
-    "song_play_data",
+    "song_played_data",
+    "song_stats_data",
     "text_to_bytes_io",
     "text_to_image",
     "tricolor_gradient_prism_plus",
